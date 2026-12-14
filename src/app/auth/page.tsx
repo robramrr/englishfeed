@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ComicButton, ComicCard, ComicText, ComicTitle } from "@/components/comic";
-import { ENGLISHFEED_LOGO_URL } from "@/lib/brand";
+import { BOI_LOGO_URL, ENGLISHFEED_LOGO_URL } from "@/lib/brand";
 import { supabaseBrowserClient } from "@/lib/supabaseClient";
 
 type Mode = "sign_in" | "sign_up";
@@ -139,6 +139,14 @@ export default function AuthPage() {
             </ComicButton>
           </form>
         </ComicCard>
+        <img
+          src={BOI_LOGO_URL}
+          alt="Thailand Board of Investment"
+          width={640}
+          height={250}
+          decoding="async"
+          className="mx-auto mt-6 h-auto w-[7.5rem] rounded-md bg-white object-contain p-1"
+        />
       </div>
     </section>
   );
