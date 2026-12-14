@@ -16,6 +16,19 @@ export default function AuthPage() {
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
 
+  function formatAuthError(message: string): string {
+    const normalized = message.toLowerCase();
+    if (
+      normalized === "load failed" ||
+      normalized === "failed to fetch" ||
+      normalized.includes("networkerror") ||
+      normalized.includes("network request failed")
+    ) {
+      return "Could not reach the auth server. Check your connection and that NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY are set (then restart the dev server).";
+    }
+    return message;
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
@@ -23,7 +36,7 @@ export default function AuthPage() {
     try {
       if (!supabaseBrowserClient) {
         setError(
-          "Authentication is not configured. Please set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY."
+          "Authentication is not configured. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to .env.local from the Vercel project settings, then restart the dev server."
         );
         return;
       }
@@ -33,7 +46,7 @@ export default function AuthPage() {
           password,
         });
         if (signUpError) {
-          setError(signUpError.message);
+          setError(formatAuthError(signUpError.message));
           return;
         }
       } else {
@@ -43,12 +56,15 @@ export default function AuthPage() {
             password,
           });
         if (signInError) {
-          setError(signInError.message);
+          setError(formatAuthError(signInError.message));
           return;
         }
       }
 
       router.replace("/");
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Something went wrong.";
+      setError(formatAuthError(message));
     } finally {
       setLoading(false);
     }
